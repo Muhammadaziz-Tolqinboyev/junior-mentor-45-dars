@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mentor Guide | Mobile vs Desktop First</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #08E1F0;
+      --white: #ffffff;
+      --dark: #083036;
+      --darker: #041a1e;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--dark);
+      color: var(--white);
+      margin: 0; padding: 0;
+      overflow: hidden; 
+      width: 100vw; height: 100vh;
+    }
+    
+    /* Qorong'u fon naqshi va animatsiya */
+    .bg-grid {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background-image: 
+      linear-gradient(to right, rgba(8, 225, 240, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(8, 225, 240, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px; z-index: 0;
+    }
+    .glow-orb {
+      position: absolute; width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(8,225,240,0.15) 0%, rgba(8,48,54,0) 60%);
+      border-radius: 50%; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: pulseOrb 6s infinite alternate ease-in-out; z-index: 0;
+    }
+    @keyframes pulseOrb {
+      0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.5; }
+      100% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+    }
+    
+    /* Asosiy layout */
+    .slide-container { position: relative; width: 100%; height: 100%; z-index: 10; }
+    .slide {
+      position: absolute; top: 0; left: 0; width: 100%; height: calc(100% - 80px);
+      padding: 80px 50px 20px;
+      opacity: 0; transform: translateY(30px);
+      transition: all 0.4s ease-out; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .slide.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    
+    /* Logo */
+    .logo {
+      position: absolute; top: 20px; left: 30px; font-weight: 800; font-size: 20px;
+      color: var(--white); z-index: 50; display: flex; align-items: center; gap: 8px;
+    }
+    .logo-box { background-color: var(--primary); color: var(--dark); padding: 4px 10px; border-radius: 8px; }
+    
+    /* Kartochka dizayni */
+    .content-card {
+      background-color: rgba(8,48,54,0.95); border-left: 6px solid var(--primary);
+      border-radius: 16px; padding: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      width: 100%; max-width: 1050px; max-height: 95%; display: flex; flex-direction: column;
+      border-top: 1px solid rgba(8, 225, 240, 0.2);
+      border-right: 1px solid rgba(8, 225, 240, 0.2);
+      border-bottom: 1px solid rgba(8, 225, 240, 0.2);
+      backdrop-filter: blur(10px);
+      overflow-y: auto;
+    }
+    .content-card::-webkit-scrollbar { width: 6px; }
+    .content-card::-webkit-scrollbar-thumb { background-color: var(--primary); border-radius: 3px; }
+    
+    /* Timeline qismi */
+    .timeline-item { display: flex; align-items: stretch; gap: 15px; margin-bottom: 12px; }
+    .time-badge {
+      background-color: rgba(8,225,240,0.1); color: var(--primary);
+      padding: 10px 15px; border-radius: 8px; font-weight: 800; width: 140px; text-align: center;
+      border: 1px solid rgba(8,225,240,0.3); flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .time-content {
+      background-color: rgba(255,255,255,0.03); padding: 12px 20px; border-radius: 8px; flex: 1;
+      display: flex; align-items: center; font-weight: 500; border: 1px solid transparent; transition: 0.3s;
+    }
+    .time-content:hover { border-color: rgba(8,225,240,0.3); background-color: rgba(255,255,255,0.08); }
+    
+    /* Mentor maslahatlari bloklari */
+    .teaching-point {
+      background-color: rgba(255,255,255,0.02); border: 2px solid rgba(8,225,240,0.2);
+      border-radius: 12px; padding: 20px; margin-bottom: 15px;
+    }
+    .point-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(8,225,240,0.2); padding-bottom: 10px; margin-bottom: 12px;
+    }
+    
+    /* Linklar dizayni */
+    .resource-link {
+      display: flex; align-items: center; gap: 15px;
+      background-color: rgba(8,225,240,0.05); padding: 15px 20px; border-radius: 10px;
+      text-decoration: none; color: var(--white); border: 1px solid transparent;
+      transition: 0.3s; margin-bottom: 10px;
+    }
+    .resource-link:hover {
+      border-color: var(--primary); background-color: rgba(8,225,240,0.1); transform: translateX(10px);
+    }
+    
+    /* Tugmalar */
+    .controls {
+      position: absolute; bottom: 0; left: 0; width: 100%; height: 80px;
+      display: flex; justify-content: space-between; align-items: center; padding: 0 40px;
+      background-color: rgba(8,48,54,0.98); border-top: 2px solid rgba(8,225,240,0.2); z-index: 50;
+    }
+    .btn {
+      background-color: transparent; color: var(--primary);
+      padding: 10px 24px; border-radius: 8px; font-weight: bold; cursor: pointer;
+      border: 2px solid var(--primary); transition: all 0.2s; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .btn:hover { background-color: var(--primary); color: var(--dark); }
+    .btn:disabled { opacity: 0.2; cursor: not-allowed; border-color: rgba(255,255,255,0.3); color: rgba(255,255,255,0.3); }
+    
+    .dots { display: flex; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 6px; background-color: rgba(255,255,255,0.2); transition: 0.3s; }
+    .dot.active { background-color: var(--primary); width: 30px; box-shadow: 0 0 10px var(--primary); }
+    
+    .highlight-text { color: var(--primary); font-weight: 700; }
+    code { background-color: rgba(8,225,240,0.1); color: var(--primary); padding: 3px 8px; border-radius: 4px; font-size: 0.9em; font-weight: bold;}
+  </style>
+</head>
+<body>
+  
+  <div class="bg-grid"></div>
+  <div class="glow-orb"></div>
+  
+  <div class="logo">
+    <img class="bg-white p-2 rounded-lg" width="100" src="./logo.png" alt="">
+  </div>
+  
+  <div class="slide-container" id="slider">
+    
+    <!-- 1. Timeline -->
+    <div class="slide active">
+      <div class="content-card">
+        <h1 class="text-3xl font-black mb-2 text-[var(--white)] uppercase tracking-wider">Vaqt Taqsimoti <span class="text-[var(--primary)]">(90 daqiqa)</span></h1>
+        <p class="text-[rgba(255,255,255,0.7)] mb-6 text-sm font-medium">9-dars: Mobile First va Desktop First yondashuvi</p>
+        
+        <div class="flex flex-col gap-2">
+          <div class="timeline-item">
+            <div class="time-badge">00 - 15 daq</div>
+            <div class="time-content"><b>Kirish & Motivatsiya:</b> Nima uchun Mobile First? Hozirgi kunda smartfonlar internet traffigining asosiy qismini tashkil etishi haqida suhbat.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="time-badge">15 - 35 daq</div>
+            <div class="time-content"><b>Mobile First:</b> Kichik ekrandan boshlash arxitekturasi va <code>min-width</code> tushunchasini to'liq vizual tushuntirish.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="time-badge">35 - 50 daq</div>
+            <div class="time-content"><b>Desktop First:</b> Katta ekrandan boshlash usuli, <code>max-width</code> qanday ishlashi. Nega bu yondashuv asta-sekin eskirayotgani (Progressive Enhancement vs Graceful Degradation).</div>
+          </div>
+          <div class="timeline-item">
+            <div class="time-badge">50 - 75 daq</div>
+            <div class="time-content"><b>Sinf ishi (Amaliyot):</b> Bitta Grid layout'ni ham Mobile First, ham Desktop First da yasab, kod o'zgarishlarini solishtirish.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="time-badge">75 - 90 daq</div>
+            <div class="time-content highlight-text">Natijalarni ko'rish, xatolarni tahlil qilish, uy vazifasini tushuntirish va dars yakuni.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 2. Teaching Methodology (Metaphors) -->
+    <div class="slide">
+      <div class="content-card">
+        <h2 class="text-2xl font-bold mb-4 text-[var(--white)]">1. Qanday tushuntirish kerak? <span class="text-[var(--primary)]">(Metaforalar)</span></h2>
+        
+        <div class="grid grid-cols-2 gap-4">
+          <div class="teaching-point mb-0">
+            <div class="point-header">
+              <span class="font-bold text-lg text-[var(--primary)]">🧳 Kichkina Chamadon (Mobile First)</span>
+            </div>
+            <p class="text-sm text-[rgba(255,255,255,0.8)]">Bolalarga ayting: "Tasavvur qiling, sayohatga ketyapsiz va chamadoningiz juda kichkina (Telefon ekrani). Unga faqat eng kerakli narsalarni solasiz. Keyinroq katta sumka berilsa (Kompyuter), bemalol qolgan bezakli narsalarni ham qo'shaverasiz. Bu eng to'g'ri usul (Progressive Enhancement)."</p>
+          </div>
+          <div class="teaching-point mb-0">
+            <div class="point-header">
+              <span class="font-bold text-lg text-[var(--primary)]">🏠 Uy ko'chish (Desktop First)</span>
+            </div>
+            <p class="text-sm text-[rgba(255,255,255,0.8)]">"Desktop First esa buning aksi. Sizda katta dang'illama hovli bor (Kompyuter) va siz kichkina 1 xonali kvartiraga ko'chyapsiz (Telefon). Barcha jihozlarni qanday siqishtirasiz? Ba'zilarini tashlab yuborishga to'g'ri keladi. Bu ancha qiyin ish (Graceful Degradation)."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 3. Common Bugs -->
+    <div class="slide">
+      <div class="content-card">
+        <h2 class="text-2xl font-bold mb-4 text-[var(--white)]">2. Eng ko'p uchraydigan Xatolar</h2>
+        
+        <div class="teaching-point border-[var(--primary)]">
+          <div class="point-header">
+            <span class="font-bold text-lg text-[var(--white)]">⚠️ min-width va max-width ni qorishtirish</span>
+          </div>
+          <p class="text-sm text-[rgba(255,255,255,0.8)] mb-2">Bolalar ko'pincha bitta bitta CSS faylning ichida bitta element uchun ham <code>min-width</code> ham <code>max-width</code> ishlatib, "Spagetti kod" yaratishadi. Ularga qat'iy uqtiring: <b>"Bir loyihada faqat bitta yo'nalishni (yoki Mobile yoki Desktop) tanlash kerak!"</b>.</p>
+        </div>
+        
+        <div class="teaching-point border-[var(--primary)]">
+          <div class="point-header">
+            <span class="font-bold text-lg text-[var(--primary)]">👁️ Kodlarning ketma-ketligi (Kaskad) buzilishi</span>
+          </div>
+          <p class="text-sm text-[rgba(255,255,255,0.8)]">Mobile first da yozganda: Avval 768px, keyin 1024px, keyin 1280px ketma ketlikda yozilishi shart. Agar 1024px ni 768px dan oldin yozib qo'ysa, CSS larni bir-birini bosib ketadi va ishlamay qoladi.</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 4. Classwork Guidance -->
+    <div class="slide">
+      <div class="content-card">
+        <h2 class="text-2xl font-bold mb-4 text-[var(--white)]">3. Sinf ishi (Ikki xil yondashuv) qo'llanmasi</h2>
+        
+        <p class="text-sm text-[rgba(255,255,255,0.8)] mb-4">Sinf ishida Grid misolini bolalar bilan birga to'g'ri ketma-ketlikda yozing:</p>
+        
+        <div class="bg-[rgba(8,225,240,0.05)] p-4 rounded-lg border border-[rgba(8,225,240,0.3)] text-sm text-[var(--white)] font-mono flex flex-col gap-4">
+          <div>
+            <span class="text-gray-400">/* 1. MOBILE FIRST (Tavsiya etiladi) */</span><br>
+            .grid { grid-template-columns: 1fr; } <span class="text-gray-400">/* Default: Mobile */</span><br>
+            <span class="text-[var(--primary)]">@media (min-width: 768px)</span> { .grid { grid-template-columns: repeat(2, 1fr); } } <span class="text-gray-400">/* Tablet */</span><br>
+            <span class="text-[var(--primary)]">@media (min-width: 1024px)</span> { .grid { grid-template-columns: repeat(4, 1fr); } } <span class="text-gray-400">/* Desktop */</span>
+          </div>
+          <div class="border-t border-gray-700 pt-4">
+            <span class="text-gray-400">/* 2. DESKTOP FIRST (Teskari) */</span><br>
+            .grid { grid-template-columns: repeat(4, 1fr); } <span class="text-gray-400">/* Default: Desktop */</span><br>
+            <span class="text-red-400">@media (max-width: 1024px)</span> { .grid { grid-template-columns: repeat(2, 1fr); } } <span class="text-gray-400">/* Tablet */</span><br>
+            <span class="text-red-400">@media (max-width: 768px)</span> { .grid { grid-template-columns: 1fr; } } <span class="text-gray-400">/* Mobile */</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 5. Resources -->
+    <div class="slide">
+      <div class="content-card">
+        <h2 class="text-2xl font-bold mb-6 text-[var(--white)]">Qo'shimcha Resurslar <span class="text-[var(--primary)]">(Mentor uchun)</span></h2>
+        
+        <div class="flex flex-col gap-3">
+          <a href="https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing" target="_blank" class="resource-link">
+            <div class="bg-[var(--primary)] text-[var(--dark)] font-bold py-2 px-3 rounded text-center min-w-[90px]">Google</div>
+            <div>
+              <div class="font-bold text-[var(--white)] text-lg">Mobile First Indexing</div>
+              <div class="text-sm text-[rgba(255,255,255,0.6)]">Google qidiruv tizimi nima uchun faqat mobil versiyalarga qarab baho berishi haqidagi rasmiy hujjatlar.</div>
+            </div>
+          </a>
+          
+          <a href="https://css-tricks.com/snippets/css/media-queries-for-standard-devices/" target="_blank" class="resource-link">
+            <div class="bg-[var(--primary)] text-[var(--dark)] font-bold py-2 px-3 rounded text-center min-w-[90px]">Tricks</div>
+            <div>
+              <div class="font-bold text-[var(--white)] text-lg">Standard Media Queries</div>
+              <div class="text-sm text-[rgba(255,255,255,0.6)]">Dunyodagi eng mashhur qurilmalar (iPhone, iPad, Monitors) uchun tayyor Media Query o'lchovlari.</div>
+            </div>
+          </a>
+          
+          <a href="https://responsivedesignchecker.com/" target="_blank" class="resource-link">
+            <div class="bg-[var(--primary)] text-[var(--dark)] font-bold py-2 px-3 rounded text-center min-w-[90px]">Tool</div>
+            <div>
+              <div class="font-bold text-[var(--white)] text-lg">Responsive Design Checker</div>
+              <div class="text-sm text-[rgba(255,255,255,0.6)]">Saytni turli xil devicelarda tekshirish uchun qulay online vizualizator.</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+  
+  <div class="controls">
+    <button class="btn" id="prevBtn" onclick="changeSlide(-1)">← Oldingi</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="nextBtn" onclick="changeSlide(1)">Keyingi →</button>
+  </div>
+  
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('dots');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    // Dots yaratish
+    slides.forEach((_, i) => {
+      let dot = document.createElement('div');
+      dot.className = 'dot';
+      if(i === 0) dot.classList.add('active');
+      dotsContainer.appendChild(dot);
+    });
+    const dots = document.querySelectorAll('.dot');
+    
+    function updateSlider() {
+      slides.forEach((slide, i) => {
+        if(i === currentSlide) {
+          slide.classList.add('active');
+          slide.style.transform = 'translateY(0)';
+        } else if(i < currentSlide) {
+          slide.classList.remove('active');
+          slide.style.transform = 'translateY(-30px)';
+        } else {
+          slide.classList.remove('active');
+          slide.style.transform = 'translateY(30px)';
+        }
+      });
+      
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentSlide);
+      });
+      
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === slides.length - 1;
+    }
+    
+    function changeSlide(dir) {
+      currentSlide += dir;
+      if(currentSlide < 0) currentSlide = 0;
+      if(currentSlide >= slides.length) currentSlide = slides.length - 1;
+      updateSlider();
+    }
+    
+    // Klaviatura yordamida slaydni o'zgartirish
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'ArrowRight') changeSlide(1);
+      if(e.key === 'ArrowLeft') changeSlide(-1);
+    });
+  </script>
+</body>
+</html>
